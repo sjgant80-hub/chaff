@@ -1,0 +1,26 @@
+# robots.txt · chaff — counter-surveillance decoys
+# We OPT IN to AI crawlers. Discovery > obscurity.
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: anthropic-ai
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: CCBot
+Allow: /
+User-agent: cohere-ai
+Allow: /
+
+# LLM-friendly resources: /llms.txt
+Sitemap: https://sjgant80-hub.github.io/chaff/sitemap.xml

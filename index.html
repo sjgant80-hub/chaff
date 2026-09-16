@@ -3,7 +3,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>chaff</title>
+<meta name="description" content="Opt-in, provable counter-surveillance decoy generation — the-toll inverted. Synthetic, PII-free chaff and canary tokens drown a spyware collector's back-end. Owner-installed, never a worm.">
+<link rel="canonical" href="https://sjgant80-hub.github.io/chaff/">
 <link rel="manifest" href="manifest.webmanifest">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://sjgant80-hub.github.io/chaff/#app",
+      "name": "chaff",
+      "url": "https://sjgant80-hub.github.io/chaff/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any (web browser)",
+      "description": "Opt-in, provable counter-surveillance decoy generation. Seed your own device with synthetic, PII-free decoys and canary tokens so on-device spyware forwards noise, drowning a collector's back-end.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "author": { "@type": "Person", "name": "Simon Gant" },
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://sjgant80-hub.github.io/chaff/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do you fight spyware that reads everything on a phone?",
+          "acceptedAnswer": { "@type": "Answer", "text": "You cannot un-send what spyware already read, and you cannot reach its exfiltration pipe. What you can control is what is on your own device to steal. chaff continuously seeds your device with plausible synthetic decoys the spyware harvests and forwards, so the collector's back-end drowns in noise, its storage and triage cost explode, and its signal-to-noise collapses. It degrades mass collection; it does not clean the phone and does not recover an already-leaked secret." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is chaff a virus or a worm?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. chaff is opt-in and owner-installed. Nothing in it sends, installs, or targets another device — it is a local generator; a resident spyware picks the decoys up on its own. It scales by adoption, like Signal, not by infection. A self-propagating program would be illegal and weaker; this is neither." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can decoy data accidentally leak my real information?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. The vocabulary is wholly synthetic, and every decoy is proven PII-free against your own list of real tokens before it is kept — the guarantee is checked, not assumed, and it is the witness-gated heart of the tool. A per-key marker lets only you tell your chaff from real records; the collector cannot." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a canary token and how does it help?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A canary token is a fake credential seeded into the chaff that looks like a real login. If a collector ever acts on it — tries the login — the token fingerprints them, turning a passive leak into evidence of who took the bait. Only you, with your key, can prove the token is yours." }
+        }
+      ]
+    }
+  ]
+}
+</script>
 <style>
   :root{
     --bg:#0b0e0c; --panel:#12160f; --panel2:#161b12; --ink:#eef2ea; --muted:#8b968a; --line:#232a20;
@@ -73,6 +121,13 @@
   footer p{color:var(--muted);font-size:14px;max-width:64ch}
   .sig{font-family:var(--mono);color:var(--accent);letter-spacing:.1em;margin-top:8px}
   .caption{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:6px}
+  .faq{display:grid;gap:10px;margin-top:16px}
+  .faq details{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:2px 16px}
+  .faq summary{cursor:pointer;padding:14px 0;font-weight:600;color:var(--accent);list-style:none;font-size:15px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";float:right;color:var(--muted);font-weight:400}
+  .faq details[open] summary::after{content:"–"}
+  .faq details p{margin:0 0 15px;color:var(--muted);font-size:14px;line-height:1.55}
 </style>
 
 <header>
@@ -150,6 +205,34 @@
     <li><b>The chaff is provably synthetic and provably PII-free.</b> You always know which records are yours (your key marks them); the collector, without it, cannot. And the safety gate proves no real token ever enters the stream — the witness-gated heart of the tool.</li>
     <li><b>Precedent, not novel-in-kind.</b> Nightshade/Glaze (poison images so scraping AI degrades), AdNauseam / TrackMeNot (chaff against trackers), and canary/honeytokens are all deployed. The new part is <b>provable, PII-safe, mesh-native, opt-in</b>.</li>
   </ul>
+ </div>
+</section>
+
+<section id="faq-sec">
+ <div class="wrap">
+  <p class="kicker" style="color:var(--muted)">Questions</p>
+  <h2>Counter-surveillance, plainly.</h2>
+  <div class="faq">
+    <details open><summary>How do you fight spyware that reads everything on a phone?</summary>
+      <p>You cannot un-send what spyware already read, and you cannot reach its exfiltration pipe. What you
+      can control is what is on your own device to steal. chaff continuously seeds your device with plausible
+      synthetic decoys the spyware harvests and forwards, so the collector's back-end drowns in noise, its
+      storage and triage cost explode, and its signal-to-noise collapses. It degrades mass collection; it
+      does not clean the phone and does not recover an already-leaked secret.</p></details>
+    <details><summary>Is chaff a virus or a worm?</summary>
+      <p>No. chaff is opt-in and owner-installed. Nothing in it sends, installs, or targets another device —
+      it is a local generator; a resident spyware picks the decoys up on its own. It scales by adoption, like
+      Signal, not by infection. A self-propagating program would be illegal and weaker; this is neither.</p></details>
+    <details><summary>Can decoy data accidentally leak my real information?</summary>
+      <p>No. The vocabulary is wholly synthetic, and every decoy is proven PII-free against your own list of
+      real tokens before it is kept — the guarantee is checked, not assumed, and it is the witness-gated
+      heart of the tool. A per-key marker lets only you tell your chaff from real records; the collector
+      cannot.</p></details>
+    <details><summary>What is a canary token and how does it help?</summary>
+      <p>A canary token is a fake credential seeded into the chaff that looks like a real login. If a
+      collector ever acts on it — tries the login — the token fingerprints them, turning a passive leak into
+      evidence of who took the bait. Only you, with your key, can prove the token is yours.</p></details>
+  </div>
  </div>
 </section>
 
