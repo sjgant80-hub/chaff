@@ -1,0 +1,254 @@
+<!-- CHAFF — a kernel-backed page. Every number below is computed live by the SAME witness-gated kernel
+     the tests run against (kernel/chaff.mjs). Nothing is mocked; nothing here sends, installs, or targets. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chaff</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{
+    --bg:#0b0e0c; --panel:#12160f; --panel2:#161b12; --ink:#eef2ea; --muted:#8b968a; --line:#232a20;
+    --real:#33d38a; --noise:#f5b544; --red:#ff5c47; --accent:#8fe388;
+    --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  :root[data-theme="light"]{
+    --bg:#f3f5f0; --panel:#ffffff; --panel2:#f7f9f3; --ink:#161b12; --muted:#5b665a; --line:#e0e5da;
+    --real:#0f9e6a; --noise:#b57f14; --red:#d23a26; --accent:#2f7d33;
+  }
+  @media (prefers-color-scheme: light){
+    :root:not([data-theme="dark"]){
+      --bg:#f3f5f0; --panel:#ffffff; --panel2:#f7f9f3; --ink:#161b12; --muted:#5b665a; --line:#e0e5da;
+      --real:#0f9e6a; --noise:#b57f14; --red:#d23a26; --accent:#2f7d33;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:820px;margin:0 auto;padding-inline:20px}
+  header{padding:60px 0 26px;border-bottom:1px solid var(--line);position:relative}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-size:clamp(30px,6vw,50px);line-height:1.04;margin:0;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+  h1 .drown{color:var(--noise)}
+  .lede{font-size:clamp(16px,2.2vw,20px);color:var(--muted);max-width:60ch;margin:20px 0 0}
+  .lede b{color:var(--ink);font-weight:600}
+  .themebtn{position:absolute;top:22px;right:20px;font:inherit;font-size:13px;cursor:pointer;
+    background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 11px}
+  section{padding:40px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:clamp(20px,3.4vw,27px);margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+  p{margin:10px 0}
+  .sub{color:var(--muted);max-width:62ch}
+  button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--ink);padding:9px 15px}
+  button.primary{background:var(--accent);color:#08120a;border-color:transparent}
+  :root[data-theme="light"] button.primary{color:#fff}
+  button:disabled{opacity:.5;cursor:default}
+  .ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+  label.f{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+  input[type=text]{font:inherit;font-family:var(--mono);font-size:13px;background:var(--panel);color:var(--ink);
+    border:1px solid var(--line);border-radius:8px;padding:8px 11px;min-width:0}
+  input[type=range]{accent-color:var(--accent)}
+  .val{font-family:var(--mono);color:var(--ink);min-width:2.5em}
+  .stream{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+  .rec{display:flex;gap:10px;align-items:baseline;padding:9px 14px;border-top:1px solid var(--line);font-family:var(--mono);font-size:12.5px}
+  .rec:first-child{border-top:none}
+  .rec .tag{color:var(--muted);text-transform:uppercase;font-size:10px;letter-spacing:.08em;min-width:66px}
+  .rec .body{color:var(--ink);word-break:break-word}
+  .rec .ok{margin-left:auto;color:var(--real);font-size:11px;white-space:nowrap}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+  .cell{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:15px 16px}
+  .cell .n{font-family:var(--mono);font-size:clamp(19px,4vw,26px);font-weight:700;color:var(--accent);line-height:1.05}
+  .cell .n.noise{color:var(--noise)} .cell .n.real{color:var(--real)}
+  .cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:7px}
+  .zone{font-family:var(--mono);font-size:13.5px;margin-top:16px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);color:var(--real)}
+  .zone.warn{color:var(--red)}
+  .bar{height:14px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:14px;display:flex}
+  .bar i{display:block;height:100%}
+  .bar .b-real{background:var(--real)} .bar .b-noise{background:var(--noise)}
+  .barlabel{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:8px}
+  ul.notes{list-style:none;padding:0;margin:14px 0 0}
+  ul.notes li{padding:11px 0;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+  ul.notes li b{color:var(--ink)}
+  code{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:.1em .4em;font-size:.88em}
+  footer{padding:34px 0 60px}
+  footer p{color:var(--muted);font-size:14px;max-width:64ch}
+  .sig{font-family:var(--mono);color:var(--accent);letter-spacing:.1em;margin-top:8px}
+  .caption{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:6px}
+</style>
+
+<header>
+ <div class="wrap">
+  <button class="themebtn" id="theme">◐ theme</button>
+  <p class="kicker">counter-surveillance · the-toll, inverted</p>
+  <h1>You can't un-send<br>what they stole.<br><span class="drown">So drown it.</span></h1>
+  <p class="lede">Spyware on a phone exfiltrates to a collector whose back-end <b>must parse everything it pulls, unattended, at scale</b> — the same volume economics <a href="https://sjgant80-hub.github.io/the-toll/" style="color:var(--accent)">the toll</a> taxes in scrapers. You can't reach their pipe. But you can seed your <b>own</b> device with plausible <b>synthetic decoys</b> the spyware forwards for you — burying the real signal, exploding their cost, and springing canary traps. Opt-in. Owner-installed. <b>Never a worm.</b></p>
+ </div>
+</header>
+
+<section id="gen-sec">
+ <div class="wrap">
+  <p class="kicker" style="color:var(--muted)">① the chaff</p>
+  <h2>Plausible noise, generated on your device.</h2>
+  <p class="sub">A seeded generator (deterministic — the same seed always yields the same stream, so <i>you</i> can always regenerate and recognise your own chaff). Every record below is produced live by the gated kernel.</p>
+  <div class="ctl">
+    <label class="f">seed <input type="text" id="seed" value="my-phone-2026" size="16"></label>
+    <label class="f">count <input type="range" id="count" min="3" max="12" value="6"><span class="val" id="countv">6</span></label>
+    <button class="primary" id="gen">generate ▸</button>
+  </div>
+  <div class="stream" id="stream"></div>
+  <p class="caption" id="gen-note"></p>
+ </div>
+</section>
+
+<section id="pii-sec">
+ <div class="wrap">
+  <p class="kicker" style="color:var(--muted)">② the crown invariant</p>
+  <h2>It can never contain your real data.</h2>
+  <p class="sub">A generator that could leak your real name into its noise would be worse than none. So every record is <b>proven</b> PII-free against your own forbidden list before it's kept — not assumed. Type real tokens you'd never want leaked; watch the gate hold.</p>
+  <div class="ctl">
+    <label class="f" style="flex:1">your real tokens <input type="text" id="pii" value="Jane Doe, 555-0142, jane@real.example" style="flex:1"></label>
+    <button id="prove">prove PII-free ▸</button>
+  </div>
+  <div class="zone" id="pii-zone">— enter your real tokens and press prove.</div>
+ </div>
+</section>
+
+<section id="canary-sec">
+ <div class="wrap">
+  <p class="kicker" style="color:var(--muted)">③ the trap</p>
+  <h2>A decoy that bites back.</h2>
+  <p class="sub">Seed the chaff with a canary — a fake credential that looks real. If a collector ever <b>acts</b> on it (tries the login), the token fingerprints them. Only you, with your key, can tell it's yours.</p>
+  <div class="ctl">
+    <button id="canary">mint a canary ▸</button>
+    <span class="val mono" id="canary-out" style="font-family:var(--mono);font-size:12.5px;color:var(--muted)"></span>
+  </div>
+ </div>
+</section>
+
+<section id="weapon-sec">
+ <div class="wrap">
+  <p class="kicker" style="color:var(--muted)">④ the weapon, quantified</p>
+  <h2>One phone is noise. A million is an industry-wide tax.</h2>
+  <p class="sub">Drag the chaff multiplier: how many synthetic records ride out for every real one. Watch the collector's signal-to-noise collapse and their ingestion cost balloon — computed by the kernel.</p>
+  <div class="ctl">
+    <label class="f" style="flex:1">chaff per real record <input type="range" id="mult" min="0" max="200" value="20" style="flex:1;width:auto"><span class="val mono" id="multv">20×</span></label>
+  </div>
+  <div class="bar"><i class="b-real" id="b-real" style="width:5%"></i><i class="b-noise" id="b-noise" style="width:95%"></i></div>
+  <div class="barlabel"><span style="color:var(--real)">real signal</span><span style="color:var(--noise)">synthetic chaff</span></div>
+  <div class="grid" id="weapon-grid"></div>
+  <div class="zone" id="weapon-zone"></div>
+ </div>
+</section>
+
+<section id="honest-sec">
+ <div class="wrap">
+  <p class="kicker" style="color:var(--muted)">Honest notes</p>
+  <h2>What it does — and the two walls it does not cross.</h2>
+  <ul class="notes">
+    <li><b>It does not recover an already-leaked secret.</b> If the spyware grabbed your real password before the chaff started, it's gone. Chaff destroys the collector's <b>aggregate</b> operation and future collection — signal-to-noise and cost — it doesn't claw back one specific read.</li>
+    <li><b>It is not a shield against on-device spyware itself.</b> Malware running <b>as you</b> reads your screen and keystrokes directly. That's the hard wall (<a href="https://sjgant80-hub.github.io/plainsight/" style="color:var(--accent)">plainsight</a>'s lesson: no software beats an owned device). Chaff poisons the exfiltrated <b>stream</b>, it doesn't clean the phone.</li>
+    <li><b>It is not a worm.</b> Nothing here sends, installs, or touches another device. It is a local generator: you seed your <b>own</b> device; a resident spyware picks the decoys up on its own. Scale comes from <b>adoption</b>, like Signal — not infection. A botnet gets taken down; a movement doesn't.</li>
+    <li><b>The chaff is provably synthetic and provably PII-free.</b> You always know which records are yours (your key marks them); the collector, without it, cannot. And the safety gate proves no real token ever enters the stream — the witness-gated heart of the tool.</li>
+    <li><b>Precedent, not novel-in-kind.</b> Nightshade/Glaze (poison images so scraping AI degrades), AdNauseam / TrackMeNot (chaff against trackers), and canary/honeytokens are all deployed. The new part is <b>provable, PII-safe, mesh-native, opt-in</b>.</li>
+  </ul>
+ </div>
+</section>
+
+<footer>
+ <div class="wrap">
+  <p><b>CHAFF</b> — part of the sovereign mesh. Every function on this page imports the same
+   proof-of-play'd kernel the tests run against: <code>kernel/chaff.mjs</code> (48/59 mutants killed,
+   +11 reviewed-equivalents, fuzz never-throws) and a vector-verified <code>kernel/sha256.mjs</code>
+   for the markers and canaries. The live generation is the gated logic — nothing is mocked.</p>
+  <p>Companion to <a href="https://sjgant80-hub.github.io/plainsight/" style="color:var(--accent)">plainsight</a> (the hard wall) and <a href="https://sjgant80-hub.github.io/the-toll/" style="color:var(--accent)">the toll</a> (the same asymmetry, pointed the other way). Works offline. No tracking, no accounts, no network calls.</p>
+  <p class="sig">◊ · κ = 1 ⇄ φ⁴</p>
+ </div>
+</footer>
+
+<script type="module">
+import { generateSafeChaff, generateChaff, piiScan, synthTag, canaryToken, credibility, collectorBurden } from './kernel/chaff.mjs';
+import { sha256 } from './kernel/sha256.mjs';
+
+const $ = (id) => document.getElementById(id);
+const KEY = 'demo-owner-key';   // in a real deploy this is the device's secret, never shipped
+
+// ── theme ──
+$('theme').onclick = () => {
+  const dark = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim().startsWith('#0');
+  document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+  renderWeapon();
+};
+
+const fmtInt = (n) => Math.round(n).toLocaleString();
+
+// ── ① generate chaff ──
+$('count').oninput = () => { $('countv').textContent = $('count').value; };
+$('gen').onclick = renderStream;
+function renderStream() {
+  const seed = $('seed').value || 'seed';
+  const count = +$('count').value;
+  const recs = generateChaff(seed, { count });
+  $('stream').innerHTML = recs.map((r) => {
+    const tag = synthTag(r, KEY, sha256).slice(0, 8);
+    let body;
+    if (r.kind === 'message') body = `“${r.text}” → ${r.to}`;
+    else if (r.kind === 'contact') body = `${r.name} · ${r.handle}`;
+    else body = `${r.place} · ${r.lat}, ${r.lon}`;
+    return `<div class="rec"><span class="tag">${r.kind}</span><span class="body">${esc(body)}</span><span class="ok">◇ ${tag}</span></div>`;
+  }).join('');
+  $('gen-note').textContent = `${count} decoys · deterministic from seed “${seed}” · each ◇ marker is derivable only from your key — that's how you tell your own chaff from real data.`;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+// ── ② prove PII-free ──
+$('prove').onclick = () => {
+  const forbidden = $('pii').value.split(',').map((s) => s.trim()).filter(Boolean);
+  const r = generateSafeChaff($('seed').value || 'seed', forbidden, { count: 200 });
+  const z = $('pii-zone');
+  if (r.safe) {
+    z.className = 'zone';
+    z.innerHTML = `✓ proven clean. <b>${fmtInt(r.generated)}</b> decoys generated, scanned against your ${forbidden.length} real token(s) — <b>0 leaked</b>, 0 rejected. Not one synthetic record contains your real data. <span style="opacity:.7">The vocabulary is wholly invented; the gate proves it every time.</span>`;
+  } else {
+    z.className = 'zone warn';
+    z.innerHTML = `✗ ${r.rejected} record(s) would have carried a forbidden token and were <b>refused</b> — none shipped. The gate held: nothing unsafe is ever kept.`;
+  }
+};
+
+// ── ③ canary ──
+$('canary').onclick = () => {
+  const c = canaryToken($('seed').value || 'seed', KEY, sha256);
+  $('canary-out').innerHTML = `${esc(c.user)}@${esc(c.host)} · token <b style="color:var(--noise)">${esc(c.token)}</b> — looks like a real login; only you can prove it's bait.`;
+};
+
+// ── ④ the weapon ──
+$('mult').oninput = renderWeapon;
+function renderWeapon() {
+  const mult = +$('mult').value;
+  const real = 100, chaff = real * mult;
+  const cred = credibility({ real, chaff });                 // fraction that's real
+  const burden = collectorBurden({ real, chaff, parseCostEach: 0.0002, storeCostEach: 0.00002 });
+  const realPct = Math.max(0.5, cred * 100);
+  $('b-real').style.width = realPct + '%';
+  $('b-noise').style.width = (100 - realPct) + '%';
+  // scale to a nation: 10M phones, each emitting (1+mult)*100 records/day
+  const perPhoneDay = (1 + mult) * 100;
+  const nation = collectorBurden({ real: 10_000_000 * 100, chaff: 10_000_000 * chaff, parseCostEach: 0.0002, storeCostEach: 0.00002 });
+  $('weapon-grid').innerHTML = `
+    <div class="cell"><div class="n real">${(cred * 100).toFixed(cred < 0.01 ? 2 : 1)}%</div><div class="k">of what they pull<br>is REAL signal</div></div>
+    <div class="cell"><div class="n noise">${mult}×</div><div class="k">noise per<br>real record</div></div>
+    <div class="cell"><div class="n noise">${(burden.wastedFraction * 100).toFixed(1)}%</div><div class="k">of their compute<br>is pure waste</div></div>
+    <div class="cell"><div class="n">$${fmtInt(nation.wastedCost)}</div><div class="k">/day wasted across<br>10M opted-in phones</div></div>`;
+  const z = $('weapon-zone');
+  if (mult === 0) {
+    z.className = 'zone warn';
+    z.innerHTML = '— no chaff: they get 100% clean signal. This is surveillance today.';
+  } else {
+    z.className = 'zone';
+    z.innerHTML = `— at ${mult}× chaff, only <b>${(cred * 100).toFixed(cred < 0.01 ? 2 : 1)}%</b> of the collector's haul is real. They can't trust any record, can't afford to store the rest, and can't tell the difference. That's the tax — and it compounds with every phone that opts in.`;
+  }
+}
+
+// initial paint
+renderStream();
+renderWeapon();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+</script>

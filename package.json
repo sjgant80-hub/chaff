@@ -1,0 +1,13 @@
+{
+  "name": "chaff",
+  "version": "0.1.0",
+  "description": "Opt-in, provable counter-surveillance decoy generation — the-toll inverted. Seed your own device with synthetic, PII-free decoys + canary tokens so on-device spyware forwards noise, drowning the collector's back-end and collapsing their signal-to-noise. Owner-installed, never a worm. Witness-gated; the PII-safety invariant is proven, not assumed.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/chaff.test.mjs",
+    "gate": "node konomi/run-gate.mjs"
+  },
+  "keywords": ["counter-surveillance", "chaff", "decoy", "canary-token", "privacy", "anti-spyware", "proof-of-play", "sovereign"],
+  "engines": { "node": ">=20" }
+}

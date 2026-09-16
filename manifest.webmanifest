@@ -1,0 +1,10 @@
+{
+  "name": "chaff — counter-surveillance decoys",
+  "short_name": "chaff",
+  "description": "Opt-in, provable counter-surveillance decoy generation.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0e0c",
+  "theme_color": "#0b0e0c",
+  "icons": []
+}

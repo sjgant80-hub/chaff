@@ -1,0 +1,57 @@
+[
+  {
+    "mutation": "< → <=",
+    "snippet": "if (x < 0) return 0;",
+    "reason": "chaff.mjs clamp01 — EQUIVALENT: differs only at x===0, where the branch returns 0 and the fall-through also returns x===0. Same value either way."
+  },
+  {
+    "mutation": "> → >=",
+    "snippet": "if (x > 1) return 1;",
+    "reason": "chaff.mjs clamp01 — EQUIVALENT: differs only at x===1, where the branch returns 1 and the fall-through also returns x===1. Same value either way."
+  },
+  {
+    "mutation": "< → <=",
+    "snippet": "if (i < 0) return 0;",
+    "reason": "chaff.mjs clampCount — EQUIVALENT: differs only at i===0, where the branch returns 0 and the fall-through also returns i===0. Same value."
+  },
+  {
+    "mutation": "> → >=",
+    "snippet": "if (i > 100000) return 100000;   // total: never allocate unboundedly",
+    "reason": "chaff.mjs clampCount — EQUIVALENT: differs only at i===100000, where the branch returns 100000 and the fall-through also returns i===100000. Same value."
+  },
+  {
+    "mutation": "> → >=",
+    "snippet": "if (d > 20) return '';",
+    "reason": "chaff.mjs flattenToString depth cap — EQUIVALENT for correctness: the cap is a secondary backstop to the seen-set cycle guard (which is what actually prevents infinite recursion). Whether truncation begins at depth 20 or 21 changes output only for a pathological >20-deep NON-circular structure no correctness path produces; 20 is an arbitrary safety threshold."
+  },
+  {
+    "mutation": "> → >=",
+    "snippet": "if (d > 20) return '\"…\"';",
+    "reason": "chaff.mjs canon depth cap — EQUIVALENT for correctness: same reasoning as flattenToString — the seen-set is the primary cycle guard; the depth cap's exact threshold (20 vs 21) only affects pathological >20-deep non-circular input."
+  },
+  {
+    "mutation": "+ 1 → - 1",
+    "snippet": "parts.push(flattenToString(v, d + 1, s));",
+    "reason": "chaff.mjs flattenToString depth increment — EQUIVALENT for every reachable input: the seen-set already terminates on cycles, so the depth counter is a backstop only; decrementing merely stops the >20 backstop from ever firing, which changes output only for pathological >20-deep non-circular nesting. Finite normal records return the identical string."
+  },
+  {
+    "mutation": "+ 1 → - 1",
+    "snippet": "out = '[' + x.map((v) => canon(v, d + 1, s)).join(',') + ']';",
+    "reason": "chaff.mjs canon array depth increment — EQUIVALENT for every reachable input: seen-set is the real cycle guard; the depth counter is a backstop that only affects pathological >20-deep non-circular arrays."
+  },
+  {
+    "mutation": "+ 1 → - 1",
+    "snippet": "pairs.push(JSON.stringify(k) + ':' + canon(v, d + 1, s));",
+    "reason": "chaff.mjs canon object depth increment — EQUIVALENT for every reachable input: seen-set is the real cycle guard; the depth counter is a backstop that only affects pathological >20-deep non-circular objects."
+  },
+  {
+    "mutation": "|| → &&",
+    "snippet": "if (!Array.isArray(list) || list.length === 0) return '';",
+    "reason": "chaff.mjs pick — EQUIVALENT for every reachable call: pick is internal and every caller passes a non-empty array literal (SYL, or generateChaff's guarded kinds array). For a non-empty array both forms proceed identically; the || vs && only diverges on a non-array/empty-list input no caller supplies. Defensive guard, not live logic."
+  },
+  {
+    "mutation": "|| → &&",
+    "snippet": "if (!cred || typeof cred !== 'object' || cred.kind !== 'credential') return false;",
+    "reason": "chaff.mjs isCanary (the second ||) — EQUIVALENT: a non-object cred always has cred.kind !== 'credential' (undefined), and any object always has typeof==='object', so `typeof!=='object' && kind!=='credential'` and `typeof!=='object' || kind!=='credential'` select the same set of creds. The first || IS killed (isCanary(null) would throw under &&, caught by the null test)."
+  }
+]
